@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employee Roster</title>
+  <meta name="description" content="Plan weekly staff shifts, assign days off, and download a roster PDF.">
+  <link rel="stylesheet" href="styles.css?v=28">
+  <script type="module" src="access.js?v=13"></script>
+</head>
+<body class="roster-signed-out">
+  <div class="roster-loader" id="roster-loader" role="status">
+    <span class="roster-loader-card">
+      <span class="roster-loader-mark" aria-hidden="true">
+        <span class="roster-loader-ring"></span>
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M7.5 3v4m9-4v4M4 9.5h16m-12 5h2m4 0h2"/></svg>
+      </span>
+      <span id="roster-loader-label">Opening roster…</span>
+    </span>
+  </div>
+  <main>
+    <section class="access" id="access" aria-labelledby="access-title">
+      <svg class="access-calendar" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v4m12-4v4M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="M8 13h1m3 0h1m3 0h1m-9 4h1m3 0h1"/></svg>
+      <h1 id="access-title">Employee Roster</h1>
+      <p id="access-status" role="status"></p>
+      <form id="registration" hidden>
+        <label>Full name <span aria-hidden="true">*</span><input name="name" autocomplete="name" placeholder="Enter your name" maxlength="80" required></label>
+        <label>Email address <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="username" placeholder="you@example.com" maxlength="254" required></label>
+        <fieldset class="access-phone">
+          <legend>Contact number <span aria-hidden="true">*</span></legend>
+          <select name="dialingCode" aria-label="Country or territory dialing code" autocomplete="tel-country-code" required>
+            <option value="">Select country code</option>
+          </select>
+          <input name="phone" aria-label="National phone number" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="24" placeholder="Phone number" aria-describedby="access-phone-hint" required>
+          <small id="access-phone-hint">Enter the number without repeating the country code.</small>
+        </fieldset>
+        <label>Password <span aria-hidden="true">*</span><input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" placeholder="At least 12 characters" required></label>
+        <label>Confirm password <span aria-hidden="true">*</span><input name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+        <p class="roster-privacy-note">Team rosters are private to the team owner and invited members. Authorized platform administrators can access account and roster data to operate and support the service.</p>
+        <button type="submit" class="primary">Create account</button>
+        <a class="access-switch" id="back-to-access" href="/">Back to sign in</a>
+      </form>
+      <button type="button" id="check-access" hidden>Check approval status</button>
+      <form id="password-sign-in" class="roster-account-form" hidden>
+        <label>Email address<input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" maxlength="72" required></label>
+        <button type="submit" class="primary">Sign in</button>
+        <button type="button" id="show-password-reset">Forgot password?</button>
+        <a class="access-switch" id="show-create-account" href="/?view=create-account">Create account</a>
+      </form>
+      <form id="password-reset" class="roster-account-form" hidden>
+        <label>Email address<input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+        <button type="button" id="request-reset-code">Request reset code</button>
+        <label>Reset code<input name="code" autocomplete="one-time-code" maxlength="39" required></label>
+        <label>New password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+        <label>Confirm password<input name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+        <button type="submit" class="primary">Reset password</button>
+        <button type="button" id="back-to-sign-in">Back to sign in</button>
+      </form>
+      <footer class="access-privacy"><a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></footer>
+    </section>
+    <template id="editor-template">
+    <div id="schedule"></div>
+    </template>
+    <section class="roster-account roster-profile-bar" id="roster-account" aria-label="Roster account" hidden>
+      <label id="team-picker-label" hidden>Team <select id="team-picker"></select></label>
+      <button type="button" id="roster-share-team" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/></svg>Share roster</button>
+      <details id="roster-profile-menu">
+        <summary><span class="roster-profile-avatar" aria-hidden="true" id="roster-profile-avatar"></span><span id="roster-profile-name"></span><svg class="roster-profile-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="roster-profile-panel">
+          <strong id="roster-profile-display-name"></strong>
+          <span id="roster-profile-email"></span>
+          <span id="roster-profile-phone"></span>
+          <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>
+          <button type="button" id="roster-privacy-request">Privacy request</button>
+          <button type="button" id="show-password-setup" hidden>Set a password</button>
+          <button type="button" id="roster-sign-out" hidden>Sign out</button>
+          <form id="password-setup" class="roster-account-form" hidden>
+            <label>New password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+            <label>Confirm password<input name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+            <button type="submit" class="primary">Save password</button>
+            <button type="button" id="cancel-password-setup">Cancel</button>
+          </form>
+          <p id="roster-account-status" role="status"></p>
+        </div>
+      </details>
+    </section>
+    <dialog id="roster-sharing" class="roster-save-dialog" aria-labelledby="roster-sharing-title">
+      <header><h2 id="roster-sharing-title">Share roster</h2><form method="dialog"><button class="roster-save-close" aria-label="Close sharing">×</button></form></header>
+      <p>Invite a teammate using their roster account email. Share the invitation link privately.</p>
+      <form id="roster-invite-form" class="roster-share-form">
+        <label>Email address<input name="email" type="email" required maxlength="254"></label>
+        <label>Access <select name="role"><option value="viewer">Viewer</option><option value="editor">Editor</option></select></label>
+        <button class="primary" type="submit">Create invite link</button>
+      </form>
+      <div id="roster-invite-result" hidden><label>Invitation link<input id="roster-invite-link" readonly></label><button id="roster-copy-invite" type="button">Copy link</button></div>
+      <p id="roster-share-status" role="status"></p>
+      <div id="roster-share-members"></div>
+    </dialog>
+    <dialog id="roster-privacy-dialog" class="roster-save-dialog" aria-labelledby="roster-privacy-title">
+      <header><h2 id="roster-privacy-title">Privacy request</h2><form method="dialog"><button class="roster-save-close" aria-label="Close privacy request">×</button></form></header>
+      <form id="roster-privacy-form" class="roster-account-form">
+        <label>How can we help?<textarea name="message" required maxlength="380" rows="4" placeholder="Tell us what you’d like to access, correct, or delete."></textarea></label>
+        <button class="primary" type="submit">Send request</button>
+        <p id="roster-privacy-status" role="status"></p>
+      </form>
+    </dialog>
+    <div id="editor"></div>
+  </main>
+</body>
+</html>
