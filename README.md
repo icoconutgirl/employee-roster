@@ -25,5 +25,3 @@ The frontend calls the deployed roster API. The server modules are integrated in
 ## Feedback
 
 Open an issue to report a bug or suggest an improvement. Use sample employee names and shifts in screenshots.
-
-Created by **Mehak**.
