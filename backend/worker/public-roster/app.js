@@ -2,6 +2,7 @@ let beginRosterWork = () => () => {};
 let requireApproval, staffService;
 let listedStaff = [];
 let rosterTeamRole='owner';
+let rosterUsesStaffDirectory=false;
 const storageKey = 'weekly-shift-schedule/v1';
 const byId = id => document.getElementById(id);
 const esc = value => String(value).replace(/[&<>"']/g, character => ({
@@ -368,22 +369,23 @@ async function showRosterWelcome(){
 
 export function startRoster(requireAccess, requestStaff, showProgress, team={id:'',role:'owner'}) {
   rosterTeamRole=team.role;
+  rosterUsesStaffDirectory=!!team.staffDirectory;
   if (showProgress) beginRosterWork = showProgress;
   requireApproval = requireAccess;
   staffService = requestStaff;
   byId('people')?.closest('.team')?.remove();
-  byId('schedule').innerHTML = renderShiftRoster();
+  (team.mount ?? byId('schedule')).innerHTML = renderShiftRoster();
   byId('roster-alert-close').onclick=()=>{
     clearTimeout(rosterAlertTimer);
     byId('roster-alert').hidden=true;
   };
-  if(team.role!=='viewer')bindStaffEditor();
+  if(team.role!=='viewer'&&!rosterUsesStaffDirectory)bindStaffEditor();
   else byId('roster-add-member').hidden=true;
   if(team.role==='owner')bindRosterTeamName();
   else byId('roster-team-name').hidden=true;
   if(team.id==='legacy'&&team.role==='owner')bindRosterImport();
   bindShiftRoster();
-  showRosterWelcome();
+  if(!rosterUsesStaffDirectory)showRosterWelcome();
   return () => {
     if (!byId('roster-form')?.contains(document.activeElement) &&
         byId('add-person')?.hidden &&
