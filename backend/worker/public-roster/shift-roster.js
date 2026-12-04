@@ -124,22 +124,18 @@ function bindRosterTeamName(){
   rosterTeamRevision=0;
   const input=form.elements.name;
   const save=form.querySelector('[type=submit]');
-  const cancel=form.querySelector('[type=button]');
   input.oninput=()=>form.classList.toggle('is-dirty',input.value.trim()!==rosterTeamName);
-  cancel.onclick=()=>{
-    input.value=rosterTeamName;
-    input.oninput();
-    input.focus();
-  };
   input.onkeydown=event=>{
-    if(event.key==='Escape'&&!save.disabled)cancel.click();
+    if(event.key==='Escape'&&!save.disabled){
+      input.value=rosterTeamName;
+      input.oninput();
+    }
   };
   form.onsubmit=async event=>{
     event.preventDefault();
     const name=input.value.trim();
     if(save.disabled||name===rosterTeamName)return;
     save.disabled=true;
-    cancel.disabled=true;
     input.readOnly=true;
     const finish=beginRosterWork('Saving team name…');
     try{
@@ -153,7 +149,6 @@ function bindRosterTeamName(){
       showRosterAlert(error.message||'Could not save the team name.',true);
     }finally{
       save.disabled=false;
-      cancel.disabled=false;
       input.readOnly=false;
       finish();
     }
@@ -167,8 +162,7 @@ function renderShiftRoster(){
     '<span id="roster-alert-progress" aria-hidden="true"></span></div>'+
     '<div class="roster-title-line"><form id="roster-team-name" class="roster-inline-name">'+
     '<input name="name" aria-label="Team name" maxlength="60" placeholder="Write your team name">'+
-    '<button type="submit" aria-label="Save team name" title="Save team name">✓</button>'+
-    '<button type="button" aria-label="Cancel team name edit" title="Cancel team name edit">×</button></form>'+
+    '<button type="submit" aria-label="Save team name" title="Save team name">✓</button></form>'+
     '<h1 id="shift-roster-title">Employee Roster</h1></div><div class="roster-navigation">'+
     '<div class="roster-view-toggle" role="group" aria-label="Schedule view">'+
     '<button type="button" id="roster-view-week" aria-pressed="true">Week</button>'+

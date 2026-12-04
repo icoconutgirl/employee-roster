@@ -9,7 +9,7 @@ async function rosterDigest(value){
 }
 
 function validRosterPassword(password){
-  return typeof password==='string'&&[...password].length>=12&&new TextEncoder().encode(password).length<=72;
+  return typeof password==='string'&&[...password].length>=8&&new TextEncoder().encode(password).length<=72;
 }
 
 async function takeRosterLoginAttempt(db,key,window,limit){
@@ -42,7 +42,7 @@ async function publicRosterPasswordAction(db,request,fields,id,credentialId,sign
   if(action==='set-password'){
     const access=await db.prepare('SELECT status,email FROM public_roster_access WHERE id=? AND (session_required=0 OR ?=1)').bind(id,Number(signedIn)).first();
     if(access?.status!=='approved')return {statusCode:403,error:'Set your password from an approved browser.'};
-    if(!validRosterPassword(password))return {statusCode:400,error:'Use a password of at least 12 characters and up to 72 bytes.'};
+    if(!validRosterPassword(password))return {statusCode:400,error:'Use a password of at least 8 characters and up to 72 bytes.'};
     const email=access.email.trim().toLowerCase();
     const existing=await db.prepare('SELECT 1 FROM public_roster_passwords WHERE email=? OR access_id=?').bind(email,id).first();
     if(existing)return {statusCode:409,error:'A password already exists for this email. Sign in with it instead.'};
@@ -96,7 +96,7 @@ async function publicRosterReset(db,request,{action,email:rawEmail,password,code
   const normalized=typeof code==='string'?code.trim().replace(/-/g,'').toLowerCase():'';
   if(!/^[a-f0-9]{32}$/.test(normalized))return invalid;
   if(!validRosterPassword(password)){
-    return {statusCode:400,error:'Use a password of at least 12 characters and up to 72 bytes.'};
+    return {statusCode:400,error:'Use a password of at least 8 characters and up to 72 bytes.'};
   }
   const hash=await rosterDigest(normalized);
   const row=await db.prepare(`SELECT p.access_id FROM public_roster_password_resets r

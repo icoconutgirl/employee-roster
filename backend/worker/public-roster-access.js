@@ -43,7 +43,7 @@ async function publicRosterAccess(request, db, pathname, env, ctx) {
         return reply({error:'Enter a name and valid email address.'}, 400);
       }
       const password=fields?.password;
-      if(!validRosterPassword(password))return reply({error:'Use a password of at least 12 characters and up to 72 bytes.'},400);
+      if(!validRosterPassword(password))return reply({error:'Use a password of at least 8 characters and up to 72 bytes.'},400);
       const conflict={error:'An access request already exists for this email. Sign in or check approval in the original browser.'};
       if(await db.prepare('SELECT 1 FROM public_roster_access WHERE lower(email)=?').bind(email).first())return reply(conflict,409);
       const ip=request.headers.get('CF-Connecting-IP');

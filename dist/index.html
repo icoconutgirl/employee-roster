@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Employee Roster</title>
   <meta name="description" content="Plan weekly staff shifts, assign days off, and download a roster PDF.">
-  <link rel="stylesheet" href="styles.css?v=28">
-  <script type="module" src="access.js?v=13"></script>
+  <link rel="stylesheet" href="styles.css?v=29">
+  <script type="module" src="access.js?v=14"></script>
 </head>
 <body class="roster-signed-out">
   <div class="roster-loader" id="roster-loader" role="status">
@@ -34,8 +34,8 @@
           <input name="phone" aria-label="National phone number" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="24" placeholder="Phone number" aria-describedby="access-phone-hint" required>
           <small id="access-phone-hint">Enter the number without repeating the country code.</small>
         </fieldset>
-        <label>Password <span aria-hidden="true">*</span><input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" placeholder="At least 12 characters" required></label>
-        <label>Confirm password <span aria-hidden="true">*</span><input name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+        <label>Password <span aria-hidden="true">*</span><input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="At least 8 characters" required></label>
+        <label>Confirm password <span aria-hidden="true">*</span><input name="confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
         <p class="roster-privacy-note">Team rosters are private to the team owner and invited members. Authorized platform administrators can access account and roster data to operate and support the service.</p>
         <button type="submit" class="primary">Create account</button>
         <a class="access-switch" id="back-to-access" href="/">Back to sign in</a>
@@ -52,8 +52,8 @@
         <label>Email address<input name="email" type="email" autocomplete="username" maxlength="254" required></label>
         <button type="button" id="request-reset-code">Request reset code</button>
         <label>Reset code<input name="code" autocomplete="one-time-code" maxlength="39" required></label>
-        <label>New password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
-        <label>Confirm password<input name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+        <label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+        <label>Confirm password<input name="confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
         <button type="submit" class="primary">Reset password</button>
         <button type="button" id="back-to-sign-in">Back to sign in</button>
       </form>
@@ -76,8 +76,8 @@
           <button type="button" id="show-password-setup" hidden>Set a password</button>
           <button type="button" id="roster-sign-out" hidden>Sign out</button>
           <form id="password-setup" class="roster-account-form" hidden>
-            <label>New password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
-            <label>Confirm password<input name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+            <label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+            <label>Confirm password<input name="confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
             <button type="submit" class="primary">Save password</button>
             <button type="button" id="cancel-password-setup">Cancel</button>
           </form>

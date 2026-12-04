@@ -532,3 +532,26 @@ document.addEventListener('visibilitychange', () => {
       document.getElementById('add-person')?.hidden !== false) refresh();
 });
 refresh();
+
+
+for (const input of document.querySelectorAll('input[type="password"]')) {
+  const field = document.createElement('span');
+  field.className = 'password-field';
+  input.before(field);
+  field.append(input);
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'password-visibility';
+  toggle.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="password-visibility-slash" d="m4 4 16 16"/></svg>';
+  const setVisibility = visible => {
+    input.type = visible ? 'text' : 'password';
+    const fieldLabel = input.name === 'confirmation' ? 'password confirmation' : 'password';
+    toggle.setAttribute('aria-label', (visible ? 'Hide ' : 'Show ') + fieldLabel);
+    toggle.title = toggle.getAttribute('aria-label');
+  };
+  setVisibility(false);
+  toggle.onclick = () => setVisibility(input.type === 'password');
+  input.form.addEventListener('reset', () => setVisibility(false));
+  field.append(toggle);
+}
