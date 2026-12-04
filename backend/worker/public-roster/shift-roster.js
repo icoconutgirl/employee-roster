@@ -186,6 +186,7 @@ function renderShiftRoster(){
     '<option value="pdf">As PDF</option><option value="jpeg">As JPEG</option><option value="portrait-pdf">As portrait PDF</option><option value="portrait-jpeg">As portrait JPEG</option></select></label></div></div>'+
     '<div id="roster-content"></div>'+
     '<div class="roster-member-tools"><div class="roster-member-buttons">'+
+    (rosterUsesStaffDirectory?'<button type="button" data-tab="Staff Directory">Staff Directory</button>':'')+
     '<button id="roster-import" type="button" hidden>Import saved roster</button>'+
     '<button id="roster-add-member" class="primary" type="button">+ Add member</button>'+
     '<form id="add-person" hidden><input name="name" aria-label="Employee name" placeholder="Employee name" autocomplete="off" maxlength="80" required>'+
@@ -270,7 +271,7 @@ async function loadShiftRoster(preferredId='',message='',keepVisible=false){
     if(teamRevision===rosterTeamRevision)showRosterTeamName(teamName??'');
     listedStaff=people;
     if(!people.length){
-      panel.textContent=rosterTeamRole==='viewer'?'No employees have been added to this roster.':'Add an employee to start scheduling shifts.';
+      panel.textContent=rosterUsesStaffDirectory?'Add employees in Staff Directory to start scheduling shifts.':rosterTeamRole==='viewer'?'No employees have been added to this roster.':'Add an employee to start scheduling shifts.';
       return;
     }
     const shifts=new Map(schedules.flatMap(schedule=>schedule.hours).map(shift=>[shift.staff_id+'/'+shift.day,shift]));
@@ -308,7 +309,7 @@ async function loadShiftRoster(preferredId='',message='',keepVisible=false){
           '" data-roster-day="'+index+'"'+(off.has(key)?' data-roster-off':'')+
           ' aria-label="'+esc(label)+'">'+rosterTag(text,color)+'</button>';
       });
-      return [name,...days,editable?rosterStaffMenu(person):''];
+      return [name,...days,editable&&!rosterUsesStaffDirectory?rosterStaffMenu(person):''];
     });
     panel.innerHTML=opTable(['Employee name',...headers,'<span aria-label="Employee actions"></span>'],rows);
     if(!editable){
