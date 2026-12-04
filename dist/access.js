@@ -84,7 +84,7 @@ async function request(path, fields, teamId) {
   const response = await fetch(api + path, options);
   if (!response.ok) {
     const detail = await response.json().catch(() => null);
-    throw new Error(detail?.error || 'Could not check roster access. Please try again.');
+    throw Object.assign(new Error(detail?.error || 'Could not check roster access. Please try again.'), {status:response.status});
   }
   return response;
 }
@@ -140,6 +140,10 @@ async function refresh(fields) {
       return;
     }
     if(fields)registration.reset();
+    if(passwordEnabled&&!signedIn){
+      returnToSignIn(user?.email);
+      return;
+    }
     let inviteError='';
     if(inviteCode){
       try{
@@ -156,7 +160,7 @@ async function refresh(fields) {
     activeTeam=teams.find(team=>team.id===selected)??teams.find(team=>team.id===defaultTeam);
     if(!activeTeam)throw new Error('No roster is available.');
     showSetup.hidden = !!passwordEnabled || !setup.hidden;
-    signOut.hidden = !signedIn&&!passwordEnabled;
+    signOut.hidden = false;
     account.hidden = false;
     document.getElementById('roster-profile-name').textContent=user.name;
     document.getElementById('roster-profile-display-name').textContent=user.name;
@@ -218,6 +222,10 @@ async function runPasswordAction(form,fields,label){
     if(form===setup)accountStatus.textContent='Password saved. You can now sign in on other devices.';
     await refresh();
   }catch(error){
+    if(form===setup&&error.status===409){
+      returnToSignIn(document.getElementById('roster-profile-email').textContent);
+      return;
+    }
     (form===setup?accountStatus:statusText).textContent=error.message;
   }finally{
     button.disabled=false;
@@ -324,18 +332,26 @@ setup.onsubmit=event=>{
   }
   runPasswordAction(setup,{action:'set-password',password},'Saving password…');
 };
+function returnToSignIn(email='') {
+  localStorage.removeItem(browserKey);
+  localStorage.removeItem(teamSelectionKey);
+  setup.reset();
+  setup.hidden=true;
+  signIn.reset();
+  signIn.elements.email.value=email;
+  document.getElementById('roster-profile-menu').open=false;
+  accountStatus.textContent='';
+  showAccess('unregistered');
+  showSignIn();
+  (email ? signIn.elements.password : signIn.elements.email).focus();
+}
+
 signOut.onclick=async()=>{
   signOut.disabled=true;
   const finish=beginRosterWork('Signing out…');
   try{
     await request('access',{action:'sign-out'});
-    localStorage.removeItem(browserKey);
-    localStorage.removeItem(teamSelectionKey);
-    setup.reset();
-    setup.hidden=true;
-    document.getElementById('roster-profile-menu').open=false;
-    accountStatus.textContent='';
-    showAccess('unregistered');
+    returnToSignIn(document.getElementById('roster-profile-email').textContent);
   }catch(error){
     accountStatus.textContent=error.message;
   }finally{
