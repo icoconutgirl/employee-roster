@@ -279,7 +279,7 @@ function showRosterExport(file,preview=file,pageCount=1){
     if(previewUrl!==url)URL.revokeObjectURL(previewUrl);
     setTimeout(()=>URL.revokeObjectURL(url),60000);
   },{once:true});
-  document.body.append(dialog);
+  (document.querySelector('#stockroom-roster .shift-roster') ?? document.body).append(dialog);
   dialog.showModal();
   link.focus();
 }
