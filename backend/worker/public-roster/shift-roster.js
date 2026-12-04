@@ -29,7 +29,16 @@ function rosterAbsences(daysOff){
 
 function rosterColor(shift, absence){
   if(absence)return absence;
-  if(shift)return Object.values(rosterColors).find(color=>color.hours===shift.start_time+'/'+shift.end_time);
+  if(!shift)return undefined;
+  const {start_time:start,end_time:end}=shift;
+  const preset=Object.values(rosterColors).find(color=>color.hours===start+'/'+end);
+  if(preset)return preset;
+
+  // Use time bands for custom shifts so the same schedule has the same color everywhere.
+  if(end<=start)return rosterColors.night;
+  if(start<'10:00')return rosterColors.morning;
+  if(start<'16:00')return rosterColors.day;
+  return rosterColors.evening;
 }
 
 function rosterTag(text,color){
