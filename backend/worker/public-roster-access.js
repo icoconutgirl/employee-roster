@@ -67,7 +67,7 @@ async function publicRosterAccess(request, db, pathname, env, ctx) {
     if (request.method === 'GET' && pathname === '/api/public-roster/access') {
       const access=await findStatus();
       if(access?.status!=='approved')return reply(access?{...access,signedIn:!!session}:{status:'unregistered'});
-      const password=await db.prepare('SELECT 1 FROM public_roster_passwords WHERE access_id=?').bind(id).first();
+      const password=await db.prepare('SELECT 1 FROM public_roster_passwords WHERE access_id=? OR email=(SELECT lower(trim(email)) FROM public_roster_access WHERE id=?)').bind(id,id).first();
       return reply({status:'approved',passwordEnabled:!!password,signedIn:!!session,...await rosterProfile(db,id)});
     }
     if (request.method === 'GET' && pathname === '/api/public-roster/editor') {
